@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyprus Road Tax Batch Checker</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+  <h1>Cyprus Road Tax Batch Checker</h1>
+  <p class="subtitle">Upload an input.txt, click Start, and watch results come in live.</p>
+  <p class="note">Keep this tab open while a check is running.</p>
+
+  <section class="panel">
+    <h2>1. Upload input.txt</h2>
+    <input type="file" id="fileInput" accept=".txt">
+    <button id="uploadBtn">Upload</button>
+    <span id="uploadStatus" class="status-text"></span>
+  </section>
+
+  <section class="panel">
+    <h2>2. Run checks</h2>
+    <button id="startBtn" disabled>Start</button>
+    <span id="startStatus" class="status-text"></span>
+    <div class="progress-line">
+      <span id="progressText">Upload a file to begin.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Summary</h2>
+    <div class="summary-grid">
+      <div class="summary-box total"><span id="sumTotal">0</span><label>Total</label></div>
+      <div class="summary-box valid"><span id="sumValid">0</span><label>Valid</label></div>
+      <div class="summary-box invalid"><span id="sumInvalid">0</span><label>Invalid</label></div>
+      <div class="summary-box bad-format"><span id="sumBadFormat">0</span><label>Bad Format</label></div>
+      <div class="summary-box blocked"><span id="sumBlocked">0</span><label>Blocked</label></div>
+      <div class="summary-box error"><span id="sumError">0</span><label>Error</label></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>4. Results</h2>
+    <button id="downloadBtn" disabled>Download result.txt</button>
+    <table id="resultsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Input</th>
+          <th>Status</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody id="resultsBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
