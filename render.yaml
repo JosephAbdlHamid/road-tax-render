@@ -1,0 +1,14 @@
+# Render "Blueprint" config. If you connect this repo to Render and use
+# "New + Blueprint", Render will read this file and set everything up
+# automatically. You can also just set the same values manually in the
+# Render dashboard instead (see the deployment steps in the README/answer).
+services:
+  - type: web
+    name: road-tax-checker
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11"
