@@ -20,6 +20,29 @@ let currentRunId = null;
 let pollTimer = null;
 let renderedCount = 0;
 
+// Reads a fetch Response as JSON if possible. If the server (or something
+// in front of it, like a stale cached asset or a proxy) returned
+// something that isn't JSON, this returns a clear diagnostic object
+// instead of throwing an opaque "Unexpected token" SyntaxError.
+async function safeJson(res) {
+  const rawText = await res.text();
+  try {
+    return { ok: res.ok, status: res.status, data: JSON.parse(rawText) };
+  } catch (err) {
+    return {
+      ok: false,
+      status: res.status,
+      data: {
+        error:
+          `Server returned a non-JSON response (HTTP ${res.status}). ` +
+          `This usually means the request never reached the app (stale cached ` +
+          `script.js, or the deploy isn't live yet). Raw response: ` +
+          rawText.slice(0, 120),
+      },
+    };
+  }
+}
+
 uploadBtn.addEventListener("click", async () => {
   if (!fileInput.files.length) {
     uploadStatus.textContent = "Choose a file first.";
@@ -34,8 +57,8 @@ uploadBtn.addEventListener("click", async () => {
 
   try {
     const res = await fetch("/api/upload", { method: "POST", body: formData });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await safeJson(res);
+    if (!ok) {
       uploadStatus.textContent = "Error: " + (data.error || "upload failed");
       return;
     }
@@ -62,8 +85,8 @@ startBtn.addEventListener("click", async () => {
 
   try {
     const res = await fetch(`/api/start/${currentRunId}`, { method: "POST" });
-    const data = await res.json();
-    if (!res.ok) {
+    const { ok, data } = await safeJson(res);
+    if (!ok) {
       startStatus.textContent = "Error: " + (data.error || "could not start");
       return;
     }
@@ -143,9 +166,9 @@ async function pollStatus() {
 
   try {
     const res = await fetch(`/api/status/${currentRunId}`);
-    const data = await res.json();
+    const { ok, data } = await safeJson(res);
 
-    if (!res.ok) {
+    if (!ok) {
       startStatus.textContent = "Error: " + (data.error || "status unavailable");
       clearInterval(pollTimer);
       return;
